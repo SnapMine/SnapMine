@@ -5,6 +5,7 @@ namespace SnapMine\Entity\Animal;
 use SnapMine\Entity\EntityType;
 use SnapMine\Entity\Metadata\MetadataType;
 use SnapMine\Entity\Variant\FrogVariant;
+use SnapMine\Registry\Registries;
 use SnapMine\Server;
 use SnapMine\World\Location;
 
@@ -20,7 +21,13 @@ class Frog extends Animal
     {
         parent::__construct($server, $location);
 
-        $this->variant = FrogVariant::TEMPERATE();
+        $this->variant = $this->defaultVariant();
+    }
+
+    private function defaultVariant(): FrogVariant
+    {
+        return $this->server->getRegistry(Registries::frogVariant())
+            ->get(FrogVariant::TEMPERATE)->value;
     }
 
     /**
@@ -38,7 +45,12 @@ class Frog extends Animal
     {
         $this->variant = $variant;
 
-        $this->setMetadata(17, MetadataType::FROG_VARIANT, $variant->getId());
+        $this->setMetadata(17, MetadataType::FROG_VARIANT, $this->variantId($variant));
+    }
+
+    private function variantId(FrogVariant $variant): int
+    {
+        return $this->server->getRegistry(Registries::frogVariant())->of($variant)->id;
     }
 
     /**

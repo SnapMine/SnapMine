@@ -2,11 +2,13 @@
 
 namespace SnapMine\Network\Packet\Serverbound\Configuration;
 
+use SnapMine\Codec\Io\NbtIO;
 use SnapMine\Network\Packet\Clientbound\Configuration\FinishConfigurationPacket;
 use SnapMine\Network\Packet\Clientbound\Configuration\RegistryDataPacket;
 use SnapMine\Network\Packet\Serverbound\ServerboundPacket;
 use SnapMine\Network\Serializer\PacketSerializer;
-use SnapMine\Registry\Registry;
+use SnapMine\Registry\Holder;
+use SnapMine\Registry\Registries;
 use SnapMine\Session\Session;
 
 class KnownPacksPacket extends ServerboundPacket
@@ -38,15 +40,14 @@ class KnownPacksPacket extends ServerboundPacket
 
     public function handle(Session $session): void
     {
-        $registries = Registry::cases();
+        foreach (Registries::synced() as $key) {
+            $entries = [];
 
-        foreach ($registries as $registry) {
-            $packet = new RegistryDataPacket(
-                'minecraft:' . str_replace('__', '/', strtolower($registry->name)),
-                $registry->value::getEntries()
-            );
-
-            $session->sendPacket($packet);
+            /** @var Holder $holder */
+            foreach ($session->getServer()->getRegistry($key) as $holder) {
+                $entries[] = [(string) $holder->key, NbtIO::toTag($key->codec(), $holder->value)];
+            }
+            $session->sendPacket(new RegistryDataPacket((string) $key->id, $entries));
         }
 
         $session->sendPacket(new FinishConfigurationPacket());

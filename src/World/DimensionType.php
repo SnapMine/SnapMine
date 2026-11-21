@@ -9,17 +9,13 @@ use SnapMine\Codec\CodecProvider;
 use SnapMine\Codec\Codecs;
 use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
-use SnapMine\Registry\RegistryData;
 
-/**
- * @extends RegistryData<DimensionType>
- *
- * @method static DimensionType OVERWORLD()
- * @method static DimensionType NETHER()
- * @method static DimensionType THE_END()
- */
-final class DimensionType extends RegistryData implements CodecProvider
+final class DimensionType implements CodecProvider
 {
+    public const OVERWORLD = 'minecraft:overworld';
+    public const OVERWORLD_CAVES = 'minecraft:overworld_caves';
+    public const THE_END = 'minecraft:the_end';
+    public const THE_NETHER = 'minecraft:the_nether';
     public function __construct(
         private readonly float $ambientLight,
         private readonly bool $bedWorks,

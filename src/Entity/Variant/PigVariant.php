@@ -9,17 +9,12 @@ use SnapMine\Codec\CodecProvider;
 use SnapMine\Codec\Codecs;
 use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
-use SnapMine\Registry\RegistryData;
 
-/**
- * @extends RegistryData<PigVariant>
- *
- * @method static PigVariant COLD()
- * @method static PigVariant TEMPERATE()
- * @method static PigVariant WARM()
- */
-final class PigVariant extends RegistryData implements CodecProvider
+final class PigVariant implements CodecProvider
 {
+    public const COLD = 'minecraft:cold';
+    public const TEMPERATE = 'minecraft:temperate';
+    public const WARM = 'minecraft:warm';
     public function __construct(
         private readonly string $assetId,
         private readonly array $spawnConditions,

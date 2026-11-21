@@ -2,9 +2,7 @@
 
 namespace SnapMine\Network\Packet\Clientbound\Configuration;
 
-use SnapMine\Codec\CodecProvider;
-use SnapMine\Codec\Io\NbtIO;
-use SnapMine\Keyed;
+use SnapMine\Codec\Codec;
 use SnapMine\Network\Packet\Clientbound\ClientboundPacket;
 use SnapMine\Network\Serializer\PacketSerializer;
 
@@ -12,7 +10,7 @@ class RegistryDataPacket extends ClientboundPacket
 {
     /**
      * @param string $registryId
-     * @param array<string, CodecProvider> $entries
+     * @param array<string, Codec> $entries
      */
     public function __construct(
         private readonly string $registryId,
@@ -32,13 +30,10 @@ class RegistryDataPacket extends ClientboundPacket
             ->putVarInt(count($this->entries));
 
         foreach ($this->entries as $entry) {
-            if (!($entry instanceof Keyed)) {
-                continue;
-            }
 
-            $serializer->putString($entry->getKey())
+            $serializer->putString($entry[0])
                 ->putBool(true)
-                ->putNBT(NbtIO::toTag($entry::codec(), $entry));
+                ->putNBT($entry[1]);
         }
     }
 }

@@ -5,6 +5,7 @@ namespace SnapMine\Entity\Animal;
 use SnapMine\Entity\EntityType;
 use SnapMine\Entity\Metadata\MetadataType;
 use SnapMine\Entity\Variant\PigVariant;
+use SnapMine\Registry\Registries;
 use SnapMine\Server;
 use SnapMine\World\Location;
 
@@ -17,7 +18,13 @@ class Pig extends Animal
     {
         parent::__construct($server, $location);
 
-        $this->variant = PigVariant::TEMPERATE();
+        $this->variant = $this->defaultVariant();
+    }
+
+    private function defaultVariant(): PigVariant
+    {
+        return $this->server->getRegistry(Registries::pigVariant())
+            ->get(PigVariant::TEMPERATE)->value;
     }
 
     /**
@@ -53,7 +60,12 @@ class Pig extends Animal
     {
         $this->variant = $variant;
 
-        $this->setMetadata(18, MetadataType::PIG_VARIANT, $variant->getId());
+        $this->setMetadata(18, MetadataType::PIG_VARIANT, $this->variantId($variant));
+    }
+
+    private function variantId(PigVariant $variant): int
+    {
+        return $this->server->getRegistry(Registries::pigVariant())->of($variant)->id;
     }
 
     /**

@@ -25,7 +25,11 @@ use SnapMine\Network\Packet\Clientbound\Play\LevelParticles;
 use SnapMine\Network\Packet\Clientbound\Play\PlayerInfoRemovePacket;
 use SnapMine\Network\Packet\Clientbound\Play\RemoveEntitiesPacket;
 use SnapMine\Particle\Particle;
+use SnapMine\Registry\Registries;
 use SnapMine\Registry\Registry;
+use SnapMine\Registry\RegistryAccess;
+use SnapMine\Registry\RegistryKey;
+use SnapMine\Registry\RegistryLoader;
 use SnapMine\Session\Session;
 use SnapMine\World\Location;
 use SnapMine\World\World;
@@ -161,6 +165,13 @@ class Server
     private CommandManager $commandManager;
 
     /**
+     * Registry Accessor
+     *
+     * @var RegistryAccess
+     */
+    private RegistryAccess $registryAccess;
+
+    /**
      * Create a new server instance.
      *
      * @param string|null $host The host address to bind to (defaults to config value)
@@ -177,7 +188,7 @@ class Server
         $this->blockStateLoader = new BlockStateLoader(__DIR__ . '/../resources/blocks.json');
         $this->config = new ServerConfig(dirname(__DIR__) . "/config.yml");
 
-        if ($this->host === null) {
+        if ($host === null) {
             $this->host = $this->config->get('host');
 
             if ($this->host == 'localhost') {
@@ -185,11 +196,14 @@ class Server
             }
         }
 
-        if ($this->port === null) {
+        if ($port === null) {
             $this->port = $this->config->get('port');
         }
 
-        Registry::load(dirname(__DIR__) . '/resources/registries/');
+        $this->registryAccess = new RegistryAccess();
+        (new RegistryLoader(dirname(__DIR__) . '/resources/registries'))
+            ->load($this->registryAccess, Registries::synced());
+
         $this->chunkManager = new ChunkManager();
         $this->commandManager = new CommandManager();
 
@@ -580,5 +594,20 @@ class Server
     public function getVersion(): string
     {
         return self::VERSION;
+    }
+
+    public function getRegistryAccess(): RegistryAccess
+    {
+        return $this->registryAccess;
+    }
+
+    /**
+     * @template T of object
+     * @param RegistryKey<T> $key
+     * @return Registry<T>
+     */
+    public function getRegistry(RegistryKey $key): Registry
+    {
+        return $this->registryAccess->registry($key);
     }
 }
