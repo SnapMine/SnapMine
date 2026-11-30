@@ -50,20 +50,14 @@ class PlayerInfoUpdatePacket extends ClientboundPacket
                     ->putString("textures")
                     ->putString("skin-value")
                     ->putBool(false);
-
-                $i++;
             }
 
             if ($this->actionMask & self::UPDATE_GAMEMODE) {
                 $serializer->putVarInt(1); // creative
-
-                $i++;
             }
 
             if ($this->actionMask & self::UPDATE_LATENCY) {
                 $serializer->putVarInt(42); // ping in ms
-
-                $i++;
             }
         }
     }

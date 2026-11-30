@@ -38,14 +38,14 @@ class UUID
             throw new \InvalidArgumentException('Invalid UUID binary format');
         }
 
-        $uuid = sprintf(
-            '%s-%s-%s-%s-%s',
-            bin2hex(substr($binary, 0, 4)),
-            bin2hex(substr($binary, 4, 2)),
-            '4' . bin2hex(substr($binary, 6, 1)),
-            dechex(mt_rand(8, 11)) . bin2hex(substr($binary, 7, 1)),
-            bin2hex(substr($binary, 8))
-        );
+        $hex = bin2hex($binary);
+        $uuid = vsprintf('%s-%s-%s-%s-%s', [
+            substr($hex, 0, 8),
+            substr($hex, 8, 4),
+            substr($hex, 12, 4),
+            substr($hex, 16, 4),
+            substr($hex, 20, 12),
+        ]);
 
         return new self($uuid);
     }
