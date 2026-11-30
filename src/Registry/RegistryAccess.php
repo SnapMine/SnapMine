@@ -16,7 +16,10 @@ final class RegistryAccess
      */
     public function registry(RegistryKey $key): Registry
     {
-        return $this->registries[(string)$key->id] ??= new Registry($key);
+        /** @var Registry<T> $registry */
+        $registry = $this->registries[(string)$key->id] ??= new Registry($key);
+
+        return $registry;
     }
 
     public function freeze(): void

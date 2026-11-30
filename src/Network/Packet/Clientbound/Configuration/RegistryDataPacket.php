@@ -2,7 +2,7 @@
 
 namespace SnapMine\Network\Packet\Clientbound\Configuration;
 
-use SnapMine\Codec\Codec;
+use Aternos\Nbt\Tag\Tag;
 use SnapMine\Network\Packet\Clientbound\ClientboundPacket;
 use SnapMine\Network\Serializer\PacketSerializer;
 
@@ -10,7 +10,7 @@ class RegistryDataPacket extends ClientboundPacket
 {
     /**
      * @param string $registryId
-     * @param array<string, Codec> $entries
+     * @param list<array{string, Tag}> $entries
      */
     public function __construct(
         private readonly string $registryId,

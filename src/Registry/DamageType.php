@@ -77,6 +77,8 @@ final class DamageType implements CodecProvider
      * whatever the format (registry JSON, NBT of the Registry Data packet...).
      *
      * The field order is the constructor argument order.
+     *
+     * @return Codec<self>
      */
     public static function codec(): Codec
     {

@@ -10,6 +10,9 @@ use SnapMine\Codec\Codec;
  */
 final readonly class RegistryKey
 {
+    /**
+     * @param Closure(): Codec<T> $codec
+     */
     private function __construct(
         public Identifier $id,
         private Closure   $codec,
@@ -33,7 +36,7 @@ final readonly class RegistryKey
      * @template U of object
      *
      * @param string $id
-     * @param Closure<U> $codec
+     * @param Closure(): Codec<U> $codec
      * @return self<U>
      */
     public static function of(string $id, Closure $codec): self

@@ -22,6 +22,7 @@ final class CowVariant implements CodecProvider
     ) {
     }
 
+    /** @return Codec<self> */
     public static function codec(): Codec
     {
         static $codec;
