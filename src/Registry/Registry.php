@@ -2,56 +2,93 @@
 
 namespace SnapMine\Registry;
 
-use SnapMine\Codec\Io\JsonIO;
-use SnapMine\Entity\Variant\CatVariant;
-use SnapMine\Entity\Variant\ChickenVariant;
-use SnapMine\Entity\Variant\CowVariant;
-use SnapMine\Entity\Variant\FrogVariant;
-use SnapMine\Entity\Variant\PaintingVariant;
-use SnapMine\Entity\Variant\PigVariant;
-use SnapMine\Entity\Variant\WolfSoundVariant;
-use SnapMine\Entity\Variant\WolfVariant;
-use SnapMine\World\Biome;
-use SnapMine\World\DimensionType;
-
-enum Registry: string
+/**
+ * @template T of object
+ */
+final class Registry implements \IteratorAggregate, \Countable
 {
-    case CAT_VARIANT = CatVariant::class;
-    case CHAT_TYPE = ChatType::class;
-    case CHICKEN_VARIANT = ChickenVariant::class;
-    case COW_VARIANT = CowVariant::class;
-    case FROG_VARIANT = FrogVariant::class;
-    case PAINTING_VARIANT = PaintingVariant::class;
-    case TRIM_MATERIAL = TrimMaterial::class;
-    case TRIM_PATTERN = TrimPattern::class;
-    case WOLF_VARIANT = WolfVariant::class;
-    case WOLF_SOUND_VARIANT = WolfSoundVariant::class;
-    case PIG_VARIANT = PigVariant::class;
-    case DIMENSION_TYPE = DimensionType::class;
-    case DAMAGE_TYPE = DamageType::class;
-    case WORLDGEN__BIOME = Biome::class;
+    /**
+     * @var list<Holder<T>>
+     */
+    private array $byId = [];
+    /**
+     * @var array<string, Holder<T>>
+     */
+    private array $byKey = [];
+    private bool $frozen = false;
 
-    public static function load(string $dirPath): void
+    /**
+     * @param RegistryKey<T> $key
+     */
+    public function __construct(public readonly RegistryKey $key)
     {
-        foreach (self::cases() as $value) {
-            if (str_contains($value->name, '__')) {
-                $files = explode('__', $value->name);
-                $path = implode('/', $files);
+    }
 
-                $pattern = $dirPath . strtolower($path) . '/*.json';
-            } else {
-                $pattern =  $dirPath . strtolower($value->name) . '/*.json';
-            }
+    /**
+     * @param T $value
+     * @return Holder<T>
+     */
+    public function register(Identifier $id, object $value): Holder
+    {
+        if ($this->frozen) {
+            throw new \LogicException("Registry {$this->key->id} is frozen");
+        }
+        if (isset($this->byKey[(string)$id])) {
+            throw new \LogicException("Duplicate entry $id in {$this->key->id}");
+        }
+        $holder = new Holder($id, count($this->byId), $value);
+        $this->byId[] = $holder;
+        $this->byKey[(string)$id] = $holder;
+        return $holder;
+    }
 
-            /** @var class-string<RegistryData> $registryData */
-            $registryData = $value->value;
+    /**
+     * @return Holder<T>
+     */
+    public function get(Identifier|string $id): Holder
+    {
+        return $this->byKey[(string)($id instanceof Identifier ? $id : Identifier::of($id))]
+            ?? throw new \OutOfBoundsException("Unknown $id in {$this->key->id}");
+    }
 
-            foreach (glob($pattern) as $entry) {
-                $filename = basename($entry, ".json");
-                $data = json_decode(file_get_contents($entry), true);
+    /**
+     * @return Holder<T>|null
+     */
+    public function byId(int $id): ?Holder
+    {
+        return $this->byId[$id] ?? null;
+    }
 
-                $registryData::register($filename, 'minecraft:' . $filename, JsonIO::decode($registryData::codec(), $data));
+    /**
+     * Find the holder of a specific value (identity comparison).
+     *
+     * @param T $value
+     * @return Holder<T>
+     * @throws \OutOfBoundsException if the value is not registered
+     */
+    public function of(object $value): Holder
+    {
+        foreach ($this->byId as $holder) {
+            if ($holder->value === $value) {
+                return $holder;
             }
         }
+
+        throw new \OutOfBoundsException("Value of " . $value::class . " is not registered in {$this->key->id}");
+    }
+
+    public function freeze(): void
+    {
+        $this->frozen = true;
+    }
+
+    public function count(): int
+    {
+        return count($this->byId);
+    }
+
+    public function getIterator(): \Generator
+    {
+        yield from $this->byId;
     }
 }

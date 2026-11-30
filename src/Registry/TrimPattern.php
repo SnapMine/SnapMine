@@ -11,26 +11,26 @@ use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
 use SnapMine\Component\TextComponent;
 
-/**
- * @method static TrimPattern BOLT()
- * @method static TrimPattern COAST()
- * @method static TrimPattern DUNE()
- * @method static TrimPattern EYE()
- * @method static TrimPattern FLOW()
- * @method static TrimPattern HOST()
- * @method static TrimPattern RAISER()
- * @method static TrimPattern SENTRY()
- * @method static TrimPattern SILENCE()
- * @method static TrimPattern SNOUT()
- * @method static TrimPattern SPIRE()
- * @method static TrimPattern TIDE()
- * @method static TrimPattern VEX()
- * @method static TrimPattern WAYFINDER()
- * @method static TrimPattern WARD()
- * @method static TrimPattern WILD()
- */
-final class TrimPattern extends RegistryData implements CodecProvider
+final class TrimPattern implements CodecProvider
 {
+    public const BOLT = 'minecraft:bolt';
+    public const COAST = 'minecraft:coast';
+    public const DUNE = 'minecraft:dune';
+    public const EYE = 'minecraft:eye';
+    public const FLOW = 'minecraft:flow';
+    public const HOST = 'minecraft:host';
+    public const RAISER = 'minecraft:raiser';
+    public const RIB = 'minecraft:rib';
+    public const SENTRY = 'minecraft:sentry';
+    public const SHAPER = 'minecraft:shaper';
+    public const SILENCE = 'minecraft:silence';
+    public const SNOUT = 'minecraft:snout';
+    public const SPIRE = 'minecraft:spire';
+    public const TIDE = 'minecraft:tide';
+    public const VEX = 'minecraft:vex';
+    public const WARD = 'minecraft:ward';
+    public const WAYFINDER = 'minecraft:wayfinder';
+    public const WILD = 'minecraft:wild';
     public function __construct(
         private readonly string $assetId,
         private readonly bool $decal,
@@ -38,6 +38,7 @@ final class TrimPattern extends RegistryData implements CodecProvider
     ) {
     }
 
+    /** @return Codec<self> */
     public static function codec(): Codec
     {
         static $codec;

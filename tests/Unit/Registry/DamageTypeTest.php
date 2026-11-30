@@ -73,7 +73,7 @@ it('can round-trip a DamageType through NBT', function () {
 });
 
 it('can serialize CatVariant correctly', function () {
-    $json = json_decode(file_get_contents(dirname(__DIR__, 3) . '/resources/registries/cat_variant/all_black.json'), true);
+    $json = json_decode(file_get_contents(dirname(__DIR__, 3) . '/resources/registries/minecraft/cat_variant/all_black.json'), true);
 
     $catVariant = JsonIO::decode(CatVariant::codec(), $json);
 

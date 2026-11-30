@@ -11,21 +11,19 @@ use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
 use SnapMine\Component\TextComponent;
 
-/**
- * @method static TrimMaterial AMETHYST()
- * @method static TrimMaterial COPPER()
- * @method static TrimMaterial DIAMOND()
- * @method static TrimMaterial EMERALD()
- * @method static TrimMaterial GOLD()
- * @method static TrimMaterial IRON()
- * @method static TrimMaterial LAPIS()
- * @method static TrimMaterial NETHERITE()
- * @method static TrimMaterial QUARTZ()
- * @method static TrimMaterial REDSTONE()
- * @method static TrimMaterial RESIN()
- */
-final class TrimMaterial extends RegistryData implements CodecProvider
+final class TrimMaterial implements CodecProvider
 {
+    public const AMETHYST = 'minecraft:amethyst';
+    public const COPPER = 'minecraft:copper';
+    public const DIAMOND = 'minecraft:diamond';
+    public const EMERALD = 'minecraft:emerald';
+    public const GOLD = 'minecraft:gold';
+    public const IRON = 'minecraft:iron';
+    public const LAPIS = 'minecraft:lapis';
+    public const NETHERITE = 'minecraft:netherite';
+    public const QUARTZ = 'minecraft:quartz';
+    public const REDSTONE = 'minecraft:redstone';
+    public const RESIN = 'minecraft:resin';
     public function __construct(
         private readonly string $assetName,
         private readonly TextComponent $description,
@@ -33,6 +31,7 @@ final class TrimMaterial extends RegistryData implements CodecProvider
     ) {
     }
 
+    /** @return Codec<self> */
     public static function codec(): Codec
     {
         static $codec;

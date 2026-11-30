@@ -9,27 +9,25 @@ use SnapMine\Codec\CodecProvider;
 use SnapMine\Codec\Codecs;
 use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
-use SnapMine\Registry\RegistryData;
 
-/**
- * @extends RegistryData<WolfVariant>
- *
- * @method static WolfVariant ASHEN()
- * @method static WolfVariant BLACK()
- * @method static WolfVariant CHESTNUT()
- * @method static WolfVariant PALE()
- * @method static WolfVariant RUSTY()
- * @method static WolfVariant SNOWY()
- * @method static WolfVariant WOODS()
- */
-final class WolfVariant extends RegistryData implements CodecProvider
+final class WolfVariant implements CodecProvider
 {
+    public const ASHEN = 'minecraft:ashen';
+    public const BLACK = 'minecraft:black';
+    public const CHESTNUT = 'minecraft:chestnut';
+    public const PALE = 'minecraft:pale';
+    public const RUSTY = 'minecraft:rusty';
+    public const SNOWY = 'minecraft:snowy';
+    public const SPOTTED = 'minecraft:spotted';
+    public const STRIPED = 'minecraft:striped';
+    public const WOODS = 'minecraft:woods';
     public function __construct(
         private readonly WolfAssets $assets,
         private readonly array $spawnConditions,
     ) {
     }
 
+    /** @return Codec<self> */
     public static function codec(): Codec
     {
         static $codec;

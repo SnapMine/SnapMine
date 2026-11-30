@@ -9,13 +9,16 @@ use SnapMine\Codec\CodecProvider;
 use SnapMine\Codec\Codecs;
 use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
-use SnapMine\Registry\RegistryData;
 
-/**
- * @extends RegistryData<WolfSoundVariant>
- */
-final class WolfSoundVariant extends RegistryData implements CodecProvider
+final class WolfSoundVariant implements CodecProvider
 {
+    public const ANGRY = 'minecraft:angry';
+    public const BIG = 'minecraft:big';
+    public const CLASSIC = 'minecraft:classic';
+    public const CUTE = 'minecraft:cute';
+    public const GRUMPY = 'minecraft:grumpy';
+    public const PUGLIN = 'minecraft:puglin';
+    public const SAD = 'minecraft:sad';
     public function __construct(
         private readonly string $ambientSound,
         private readonly string $deathSound,
@@ -26,6 +29,7 @@ final class WolfSoundVariant extends RegistryData implements CodecProvider
     ) {
     }
 
+    /** @return Codec<self> */
     public static function codec(): Codec
     {
         static $codec;

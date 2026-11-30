@@ -9,25 +9,22 @@ use SnapMine\Codec\CodecProvider;
 use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
 
-/**
- * @extends RegistryData<ChatType>
- *
- * @method static ChatType CHAT()
- * @method static ChatType EMOTE_COMMAND()
- * @method static ChatType MSG_COMMAND_INCOMING()
- * @method static ChatType MSG_COMMAND_OUTGOING()
- * @method static ChatType SAY_COMMAND()
- * @method static ChatType TEAM_MSG_COMMAND_INCOMING()
- * @method static ChatType TEAM_MSG_COMMAND_OUTGOING()
- */
-final class ChatType extends RegistryData implements CodecProvider
+final class ChatType implements CodecProvider
 {
+    public const CHAT = 'minecraft:chat';
+    public const EMOTE_COMMAND = 'minecraft:emote_command';
+    public const MSG_COMMAND_INCOMING = 'minecraft:msg_command_incoming';
+    public const MSG_COMMAND_OUTGOING = 'minecraft:msg_command_outgoing';
+    public const SAY_COMMAND = 'minecraft:say_command';
+    public const TEAM_MSG_COMMAND_INCOMING = 'minecraft:team_msg_command_incoming';
+    public const TEAM_MSG_COMMAND_OUTGOING = 'minecraft:team_msg_command_outgoing';
     public function __construct(
         private readonly ChatData $chat,
         private readonly ChatData $narration,
     ) {
     }
 
+    /** @return Codec<self> */
     public static function codec(): Codec
     {
         static $codec;

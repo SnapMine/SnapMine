@@ -9,31 +9,28 @@ use SnapMine\Codec\CodecProvider;
 use SnapMine\Codec\Codecs;
 use SnapMine\Codec\Field;
 use SnapMine\Codec\RecordCodec;
-use SnapMine\Registry\RegistryData;
 
-/**
- * @extends RegistryData<CatVariant>
- *
- * @method static CatVariant ALL_BLACK()
- * @method static CatVariant BLACK()
- * @method static CatVariant BRITISH_SHORTHAIR()
- * @method static CatVariant CALICO()
- * @method static CatVariant JELLIE()
- * @method static CatVariant PERSIAN()
- * @method static CatVariant RAGDOLL()
- * @method static CatVariant RED()
- * @method static CatVariant SIAMESE()
- * @method static CatVariant TABBY()
- * @method static CatVariant WHITE()
- */
-final class CatVariant extends RegistryData implements CodecProvider
+final class CatVariant implements CodecProvider
 {
+    public const ALL_BLACK = 'minecraft:all_black';
+    public const BLACK = 'minecraft:black';
+    public const BRITISH_SHORTHAIR = 'minecraft:british_shorthair';
+    public const CALICO = 'minecraft:calico';
+    public const JELLIE = 'minecraft:jellie';
+    public const PERSIAN = 'minecraft:persian';
+    public const RAGDOLL = 'minecraft:ragdoll';
+    public const RED = 'minecraft:red';
+    public const SIAMESE = 'minecraft:siamese';
+    public const TABBY = 'minecraft:tabby';
+    public const WHITE = 'minecraft:white';
+
     public function __construct(
         private readonly string $assetId,
         private readonly array $spawnConditions,
     ) {
     }
 
+    /** @return Codec<self> */
     public static function codec(): Codec
     {
         static $codec;
