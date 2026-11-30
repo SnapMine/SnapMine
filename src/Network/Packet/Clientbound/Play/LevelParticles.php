@@ -44,9 +44,9 @@ class LevelParticles extends ClientboundPacket
         if ($this->data !== null) {
             $dataClass = $this->particle->getDataClass();
 
-            if ($dataClass == 'varint') {
+            if ($dataClass === 'varint') {
                 $serializer->putVarInt($this->data);
-            } else if ($dataClass == 'float') {
+            } else if ($dataClass === 'float') {
                 $serializer->putFloat($this->data);
             } else {
                 $serializer->putObject($this->data);

@@ -25,11 +25,9 @@ readonly class Color implements ProtocolEncodable
      */
     public static function fromHex(string $hex): Color
     {
-        if (strlen($hex) === 6) {
-            if ($hex[0] === '#') {
-                $hex = substr($hex, 1);
-            }
+        $hex = ltrim($hex, '#');
 
+        if (strlen($hex) === 6 && ctype_xdigit($hex)) {
             return new self((int)hexdec($hex));
         }
 

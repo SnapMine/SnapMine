@@ -127,7 +127,10 @@ enum Particle: int
     case FIREFLY = 113;
 
     /**
-     * @return class-string|null
+     * The data payload type expected by this particle: a dedicated object
+     * class, or one of the scalar markers 'varint' and 'float'.
+     *
+     * @return 'varint'|'float'|class-string|null
      */
     public function getDataClass(): string|null
     {

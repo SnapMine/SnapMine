@@ -306,7 +306,7 @@ class PacketSerializer
      */
     public function putByte(int $value): PacketSerializer
     {
-        $this->put(chr($value));
+        $this->put(chr((($value % 256) + 256) % 256));
         return $this;
     }
 
@@ -380,7 +380,7 @@ class PacketSerializer
         $uuid = substr($this->buffer, $this->offset, 16);
         $this->offset += 16;
 
-        return UUID::fromString($uuid);
+        return UUID::fromBinary($uuid);
     }
 
     /**
