@@ -474,3 +474,4 @@ composer.lock
 
 # Custom
 /resources/worlds/*/
+node_modules/

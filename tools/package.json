@@ -1,0 +1,17 @@
+{
+  "name": "tools",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "minecraft-protocol": "^1.68.0"
+  }
+}
