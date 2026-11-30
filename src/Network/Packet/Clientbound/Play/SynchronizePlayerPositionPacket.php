@@ -20,12 +20,15 @@ class SynchronizePlayerPositionPacket extends ClientboundPacket
     const RELATIVE_VELOCITY_Z = 0x0080;
     const ROTATE_VELOCITY = 0x0100;
 
+    private static int $nextTeleportId = 1;
+
     public function __construct(
         private Player $player,
         private float  $velocityX,
         private float  $velocityY,
         private float  $velocityZ,
-        private int    $flags = 0
+        private int    $flags = 0,
+        private ?int   $teleportId = null,
     )
     {
     }
@@ -35,11 +38,16 @@ class SynchronizePlayerPositionPacket extends ClientboundPacket
         return 0x41;
     }
 
+    public function getTeleportId(): int
+    {
+        return $this->teleportId ?? self::$nextTeleportId++;
+    }
+
     public function write(PacketSerializer $serializer): void
     {
         $loc = $this->player->getLocation();
 
-        $serializer->putVarInt($this->player->getId())
+        $serializer->putVarInt($this->getTeleportId()) // teleport id
             ->putDouble($loc->getX()) // x
             ->putDouble($loc->getY()) // y
             ->putDouble($loc->getZ()) // z
