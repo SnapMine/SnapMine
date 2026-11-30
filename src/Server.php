@@ -11,6 +11,7 @@ use React\EventLoop\Loop;
 use SnapMine\Block\BlockStateLoader;
 use SnapMine\Command\CommandManager;
 use SnapMine\Entity\Entity;
+use SnapMine\Entity\EntityIdAllocator;
 use SnapMine\Entity\EntityType;
 use SnapMine\Entity\Player;
 use SnapMine\Event\Event;
@@ -104,9 +105,9 @@ class Server
     /**
      * Counter for generating unique entity IDs.
      *
-     * @var int
+     * @var EntityIdAllocator
      */
-    private int $entityIdCounter = 0;
+    private EntityIdAllocator $entityIds;
 
     /**
      * Static logger instance for server-wide logging.
@@ -184,6 +185,7 @@ class Server
         private ?int    $port = null,
     )
     {
+        $this->entityIds = new EntityIdAllocator();
         $this->eventManager = new EventManager();
         $this->blockStateLoader = new BlockStateLoader(__DIR__ . '/../resources/blocks.json');
         $this->config = new ServerConfig(dirname(__DIR__) . "/config.yml");
@@ -334,9 +336,9 @@ class Server
      *
      * @return int The next unique entity ID
      */
-    public function incrementAndGetId(): int
+    public function nextEntityId(): int
     {
-        return $this->entityIdCounter++;
+        return $this->entityIds->next();
     }
 
     /**

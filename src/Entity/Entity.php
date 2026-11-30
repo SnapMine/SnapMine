@@ -133,7 +133,7 @@ abstract class Entity
         protected Location $location,
     )
     {
-        $this->internalId = $this->server->incrementAndGetId();
+        $this->internalId = $this->server->nextEntityId();
         $this->uuid = UUID::generate();
         $this->buffer = new PacketSerializer("");
     }

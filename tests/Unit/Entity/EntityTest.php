@@ -15,7 +15,7 @@ describe('Test Entity class', function () {
     beforeEach(function () use (&$entity) {
         $server = Mockery::mock(Server::class);
 
-        $server->shouldReceive('incrementAndGetId')->andReturn(1);
+        $server->shouldReceive('nextEntityId')->andReturn(1);
 
         $entity = new class($server) extends Entity {
             public function __construct(Server $server)
