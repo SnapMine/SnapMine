@@ -10,7 +10,9 @@ use SnapMine\Entity\EntityType;
 use SnapMine\Entity\Player;
 use SnapMine\Network\Packet\Clientbound\Play\AddEntityPacket;
 use SnapMine\Network\Packet\Clientbound\Play\RemoveEntitiesPacket;
+use SnapMine\Server;
 use SnapMine\World\Chunk\Chunk;
+use Throwable;
 
 class World
 {
@@ -160,6 +162,22 @@ class World
             unset($this->entities[$id]);
 
             server()->broadcastPacket(new RemoveEntitiesPacket([$id]));
+        }
+    }
+
+    public function tick(int $tick): void
+    {
+        foreach ($this->entities as $id => $entity) {
+            try {
+                $entity->tick($tick);
+            } catch (Throwable $e) {
+                Server::getLogger()->error("Entity $id : " . $e->getMessage());
+                $entity->remove();
+            }
+
+            if ($entity->isRemoved()) {
+                $this->removeEntityById($id);
+            }
         }
     }
 

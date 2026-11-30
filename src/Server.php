@@ -21,6 +21,7 @@ use SnapMine\Event\Listener;
 use SnapMine\Listener\PlayerJoinListener;
 use SnapMine\Manager\ChunkManager\ChunkManager;
 use SnapMine\Manager\KeepAliveManager;
+use SnapMine\Manager\TickManager;
 use SnapMine\Network\Packet\Clientbound\ClientboundPacket;
 use SnapMine\Network\Packet\Clientbound\Play\LevelParticles;
 use SnapMine\Network\Packet\Clientbound\Play\PlayerInfoRemovePacket;
@@ -87,6 +88,9 @@ class Server
      * @var array<int, Session>
      */
     private array $sessions = [];
+
+    private TickManager $tickManager;
+    private KeepAliveManager $keepAliveManager;
 
     /**
      * Array of connected players mapped by UUID.
@@ -190,6 +194,10 @@ class Server
         $this->blockStateLoader = new BlockStateLoader(__DIR__ . '/../resources/blocks.json');
         $this->config = new ServerConfig(dirname(__DIR__) . "/config.yml");
 
+
+        $this->keepAliveManager = new KeepAliveManager();
+        $this->tickManager = new TickManager($this);
+
         if ($host === null) {
             $this->host = $this->config->get('host');
 
@@ -258,11 +266,7 @@ class Server
 
         $this->registerListener(new PlayerJoinListener());
 
-        $keepAliveManager = new KeepAliveManager();
-        // Tick keep-alives periodically
-        Loop::addPeriodicTimer(1, function () use ($keepAliveManager) {
-            $keepAliveManager->tick($this);
-        });
+        $this->tickManager->start();
 
         // Handle new connections
         $this->socket->on('connection', function (ConnectionInterface $connection) {
@@ -611,5 +615,19 @@ class Server
     public function getRegistry(RegistryKey $key): Registry
     {
         return $this->registryAccess->registry($key);
+    }
+
+    public function tick(int $tick): void
+    {
+        $this->keepAliveManager->tick($this, $tick);
+        // $this->scheduler->tick($tick);
+
+        foreach ($this->worlds as $world) {
+            $world->tick($tick);
+        }
+
+        foreach ($this->players as $player) {
+            $player->tick($tick);
+        }
     }
 }
