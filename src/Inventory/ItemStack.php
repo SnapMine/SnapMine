@@ -89,7 +89,8 @@ class ItemStack implements ProtocolDecodable, ProtocolEncodable
         $item = new self(Material::getMaterial($id), $amount);
 
         $numberComponentsAdded = $serializer->getVarInt();
-        $numberComponentsRemoved = $serializer->getVarInt();
+        // Number of removed components: no payload follows, only the count matters
+        $serializer->getVarInt();
 
         for ($i = 0; $i < $numberComponentsAdded; $i++) {
             $index = $serializer->getVarInt();
