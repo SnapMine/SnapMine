@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
+use SnapMine\Codec\CodecProvider;
 use SnapMine\Codec\Io\JsonIO;
-use SnapMine\Registry\Registry;
-use SnapMine\Registry\RegistryData;
+use SnapMine\Registry\Registries;
 
 /**
  * Fidelity test: every registry JSON file in resources/ must decode through
@@ -16,25 +16,21 @@ it('round-trips every registry entry through its codec', function () {
 
     $count = 0;
 
-    foreach (Registry::cases() as $registry) {
-        $class = $registry->value;
+    foreach (Registries::synced() as $key) {
+        $pattern = $resourceDir . '/minecraft/' . $key->directory() . '/*.json';
 
-        $pattern = str_contains($registry->name, '__')
-            ? $resourceDir . '/' . strtolower(implode('/', explode('__', $registry->name))) . '/*.json'
-            : $resourceDir . '/' . strtolower($registry->name) . '/*.json';
-
-        foreach (glob($pattern) as $file) {
+        foreach (glob($pattern) ?: [] as $file) {
             $original = json_decode(file_get_contents($file), true);
             $filename = basename($file, '.json');
 
-            $entry = JsonIO::decode($class::codec(), $original);
-            expect($entry)->toBeInstanceOf(RegistryData::class);
+            $entry = JsonIO::decode($key->codec(), $original);
+            expect($entry)->toBeInstanceOf(CodecProvider::class);
 
-            $reEncoded = JsonIO::encode($class::codec(), $entry);
+            $reEncoded = JsonIO::encode($key->codec(), $entry);
 
             expect(sortKeys($reEncoded))->toBe(
                 sortKeys($original),
-                "Registry entry $filename ({$registry->name}) does not round-trip faithfully:\n" .
+                "Registry entry $filename ({$key->id}) does not round-trip faithfully:\n" .
                     json_encode($original, JSON_PRETTY_PRINT) . "\nvs\n" .
                     json_encode($reEncoded, JSON_PRETTY_PRINT),
             );
