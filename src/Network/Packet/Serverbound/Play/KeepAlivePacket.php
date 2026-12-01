@@ -4,9 +4,9 @@ namespace SnapMine\Network\Packet\Serverbound\Play;
 
 use SnapMine\Network\Packet\Serverbound\ServerboundPacket;
 use SnapMine\Network\Serializer\PacketSerializer;
+use SnapMine\Session\Session;
 
 class KeepAlivePacket extends ServerboundPacket {
-    /** @phpstan-ignore property.onlyWritten */
     private int $keepAliveId;
 
     public function getId(): int {
@@ -16,6 +16,15 @@ class KeepAlivePacket extends ServerboundPacket {
     public function read(PacketSerializer $serializer): void
     {
         $this->keepAliveId = $serializer->getLong();
+    }
+
+    public function handle(Session $session): void
+    {
+        $player = $session->getPlayer();
+
+        if ($this->keepAliveId == $player->lastKeepAliveId) {
+            $player->lastKeepAliveId = null;
+        }
     }
 
 }

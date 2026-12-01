@@ -14,6 +14,7 @@ use SnapMine\Network\Packet\Clientbound\Play\MoveEntityRotPacket;
 use SnapMine\Network\Packet\Clientbound\Play\OpenScreenPacket;
 use SnapMine\Network\Packet\Clientbound\Play\RotateHeadPacket;
 use SnapMine\Network\Packet\Clientbound\Play\SoundPacket;
+use SnapMine\Network\Packet\Clientbound\Play\SynchronizePlayerPositionPacket;
 use SnapMine\Network\Packet\Clientbound\Play\SystemChatPacket;
 use SnapMine\Session\Session;
 use SnapMine\Sound\Sound;
@@ -55,9 +56,10 @@ class Player extends LivingEntity
      * Last keep-alive packet ID sent to this player.
      * Used for connection monitoring and latency calculation.
      * 
-     * @var int
+     * @var ?int
      */
-    public int $lastKeepAliveId = 0;
+    public ?int $lastKeepAliveId = null;
+    public int  $lastKeepAliveSentTick = 0;
     
     /**
      * Current game mode of the player.
@@ -339,5 +341,18 @@ class Player extends LivingEntity
     public function isConnected(): bool
     {
         return true;
+    }
+
+    public function teleport(Location $location): void
+    {
+        parent::teleport($location);
+
+        $this->sendPacket(new SynchronizePlayerPositionPacket(
+            $this,
+            0,
+            0,
+            0,
+            0
+        ));
     }
 }
