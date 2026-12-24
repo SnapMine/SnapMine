@@ -19,9 +19,17 @@ class Region
     private array $chunks = [];
     private Worker $worker;
 
+    private readonly int $x;
+    private readonly int $y;
+
     public function __construct(private readonly World $world, private readonly string $file)
     {
         $this->worker = createWorker();
+        $fileName = basename($this->file, '.mca');
+
+        [, $x, $y] = explode('.', $fileName);
+        $this->x = (int)$x;
+        $this->y = (int)$y;
     }
 
     public function hasChunk(int $x, int $z): bool
@@ -55,35 +63,49 @@ class Region
             throw new Error("Invalid local coordinates ($x, $z)");
         }
 
-        return $this->worker->submit(new ChunkTask(
-            $this->file,
-            $x,
-            $z
-        ))->getFuture()->map(function ($chunk) {
-            $reader = new ZLibCompressedStringReader($chunk, NbtFormat::JAVA_EDITION);
-            $tag = Tag::load($reader);
+        if ($this->hasChunk($x, $z)) {
+            return Future::complete($this->chunks[$x][$z]);
+        }
 
-            if ($tag instanceof CompoundTag) {
-                $chunk = Chunk::loadFromNbt($this->world, $tag);
-
-                if (! $this->hasChunk($chunk->getX(), $chunk->getZ())) {
-                    $this->chunks[$chunk->getX()][$chunk->getZ()] = $chunk;
+        return $this->worker->submit(new ChunkTask($this->file, $x, $z))
+            ->getFuture()
+            ->map(function (?string $data) use ($x, $z) {
+                if ($data === null) {
+                    return null;
                 }
 
-                return $chunk;
-            }
+                $reader = new ZLibCompressedStringReader($data, NbtFormat::JAVA_EDITION);
+                $tag = Tag::load($reader);
 
-            return null;
-        });
+                if (! $tag instanceof CompoundTag) {
+                    return null;
+                }
+
+                $chunk = Chunk::loadFromNbt($this->world, $tag);
+
+                $this->chunks[$x][$z] = $chunk;
+
+                return $chunk;
+            });
     }
 
-    public function getChunk(int $x, int $z): Chunk
+    public function getChunk(int $x, int $z): ?Chunk
     {
         if ($this->hasChunk($x, $z)) {
             return $this->chunks[$x][$z];
         }
 
         return $this->getChunkAsync($x, $z)->await();
+    }
+
+    public function getX(): int
+    {
+        return $this->x;
+    }
+
+    public function getY(): int
+    {
+        return $this->y;
     }
 
 }

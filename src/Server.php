@@ -27,6 +27,7 @@ use SnapMine\Network\Packet\Clientbound\Play\LevelParticles;
 use SnapMine\Network\Packet\Clientbound\Play\PlayerInfoRemovePacket;
 use SnapMine\Network\Packet\Clientbound\Play\RemoveEntitiesPacket;
 use SnapMine\Particle\Particle;
+use SnapMine\World\WorldManager;
 use SnapMine\Registry\Registries;
 use SnapMine\Registry\Registry;
 use SnapMine\Registry\RegistryAccess;
@@ -128,11 +129,9 @@ class Server
     private static string $logFormat = "[%datetime%] %level_name%: %message%\n";
 
     /**
-     * Array of loaded worlds mapped by world name.
-     *
-     * @var array<string, World>
+     * Manager responsible for loading, listing and unloading worlds.
      */
-    private array $worlds = [];
+    private WorldManager $worldManager;
 
     /**
      * Maximum number of players allowed on the server.
@@ -197,6 +196,7 @@ class Server
 
         $this->keepAliveManager = new KeepAliveManager();
         $this->tickManager = new TickManager($this);
+        $this->worldManager = new WorldManager();
 
         if ($host === null) {
             $this->host = $this->config->get('host');
@@ -218,7 +218,7 @@ class Server
         $this->commandManager = new CommandManager();
 
         foreach (glob(dirname(__DIR__) . '/resources/worlds/*/') as $folder) {
-            $this->worlds[basename($folder)] = new World($folder);
+            $this->worldManager->loadWorld($folder);
         }
     }
 
@@ -353,7 +353,7 @@ class Server
      */
     public function getWorld(string $name): ?World
     {
-        return $this->worlds[$name] ?? null;
+        return $this->worldManager->getWorld($name);
     }
 
     /**
@@ -363,7 +363,21 @@ class Server
      */
     public function getWorlds(): array
     {
-        return $this->worlds;
+        return $this->worldManager->getWorlds();
+    }
+
+    /**
+     * Get a world players can be moved to, excluding the given one if provided.
+     */
+    public function getFallbackWorld(string $exclude = ''): ?World
+    {
+        foreach ($this->worldManager->getWorlds() as $world) {
+            if ($world->getName() !== $exclude) {
+                return $world;
+            }
+        }
+
+        return null;
     }
 
     /**
@@ -518,7 +532,7 @@ class Server
     public function spawnEntity(EntityType $entityType, ?Location $location = null): Entity
     {
         if (is_null($location)) {
-            $location = new Location($this->worlds['world'], 0, 0, 0);
+            $location = new Location($this->getFallbackWorld(), 0, 0, 0);
         }
 
         return $location->getWorld()->spawnEntity($entityType, $location);
@@ -622,7 +636,7 @@ class Server
         $this->keepAliveManager->tick($this, $tick);
         // $this->scheduler->tick($tick);
 
-        foreach ($this->worlds as $world) {
+        foreach ($this->worldManager->getWorlds() as $world) {
             $world->tick($tick);
         }
 
