@@ -17,7 +17,6 @@ use SnapMine\Entity\Player;
 use SnapMine\Event\Event;
 use SnapMine\Event\EventBus;
 use SnapMine\Event\Listener;
-use SnapMine\Listener\PlayerJoinListener;
 use SnapMine\Manager\ChunkManager\ChunkManager;
 use SnapMine\Manager\KeepAliveManager;
 use SnapMine\Manager\TickManager;
@@ -36,9 +35,6 @@ use SnapMine\World\Location;
 use SnapMine\World\World;
 use React\Socket\ConnectionInterface;
 use React\Socket\SocketServer;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionNamedType;
 use Throwable;
 
 /**
@@ -264,8 +260,6 @@ class Server
         $this->started = true;
         $this->socket = new SocketServer("{$this->host}:{$this->port}", [], Loop::get());
         self::getLogger()->info("Serveur démarré sur {$this->host}:{$this->port}");
-
-        $this->registerListener(new PlayerJoinListener());
 
         $this->tickManager->start();
 

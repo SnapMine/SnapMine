@@ -3,7 +3,7 @@
 namespace SnapMine\Network\Packet\Serverbound\Play;
 
 use SnapMine\Network\Packet\Serverbound\ServerboundPacket;
-use SnapMine\Network\PacketHandler\PlayerLoadedPacketHandler;
+use SnapMine\Network\PacketHandler\Play\PlayerLoadedPacketHandler;
 use SnapMine\Network\Serializer\PacketSerializer;
 
 class PlayerLoadedPacket extends ServerboundPacket {
