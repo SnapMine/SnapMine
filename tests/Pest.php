@@ -139,3 +139,16 @@ if (!function_exists('mockPlayer')) {
         return $player;
     }
 }
+
+if (!function_exists('packetState')) {
+    /**
+     * Reads a private/protected property of a packet (promoted constructor properties
+     * have no getter), useful to assert what a handler actually built.
+     */
+    function packetState(object $packet, string $property): mixed
+    {
+        $reflection = new ReflectionProperty($packet, $property);
+
+        return $reflection->getValue($packet);
+    }
+}
