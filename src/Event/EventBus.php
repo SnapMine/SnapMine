@@ -99,7 +99,6 @@ final class EventBus
     private function resolve(string $class): array
     {
         $result = [];
-        // Classe + parents : écouter PlayerEvent capte aussi PlayerMoveEvent
         foreach ([$class, ...array_values(class_parents($class))] as $type) {
             array_push($result, ...array_values($this->subscriptions[$type] ?? []));
         }
