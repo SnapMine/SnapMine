@@ -18,17 +18,19 @@ class World
 {
     /** @var array<string, Region> */
     private array $regions = [];
-    private string $name;
     /** @var Entity[] */
     private array $entities = [];
 
-    public function __construct(string $worldFolder)
+    public function __construct(private readonly string $name, array $regions = [])
     {
-        $this->name = basename($worldFolder);
-
-        foreach (glob($worldFolder . 'region/*.mca') as $file) {
-            $this->regions[basename($file, '.mca')] = new Region($this, $file);
+        foreach ($regions as $region) {
+            $this->addRegion($region);
         }
+    }
+
+    public function addRegion(Region $region): void
+    {
+        $this->regions[$this->regionKey($region->getX(), $region->getY())] = $region;
     }
 
     /**
@@ -39,16 +41,21 @@ class World
         return $this->name;
     }
 
+    private function regionKey(int $regX, int $regZ): string
+    {
+        return "r.$regX.$regZ";
+    }
+
+    private function getRegion(int $chunkX, int $chunkZ): ?Region
+    {
+        $key = $this->regionKey($chunkX >> 5, $chunkZ >> 5);
+
+        return $this->regions[$key] ?? null;
+    }
+
     public function hasChunk(int $x, int $z): bool
     {
-        $regX = $x >> 5;
-        $regZ = $z >> 5;
-        $key = 'r.' . $regX . '.' . $regZ;
-
-        if (isset($this->regions[$key])) {
-            return $this->regions[$key]->hasChunk($x & 0x1F, $z & 0x1F);
-        }
-        return false;
+        return !is_null($this->getRegion($x, $z));
     }
 
     public function getChunkFromPosition(Position $position): ?Chunk
@@ -70,14 +77,8 @@ class World
 
     public function getChunk(int $x, int $z): ?Chunk
     {
-        $regX = $x >> 5;
-        $regZ = $z >> 5;
-        $key = 'r.' . $regX . '.' . $regZ;
-
-        if (isset($this->regions[$key])) {
-            $region = $this->regions[$key];
-
-            return $region->getChunk($x & 0x1F, $z & 0x1F);
+        if ($this->hasChunk($x, $z)) {
+            return $this->getRegion($x, $z)->getChunk($x & 0x1F, $z & 0x1F);
         }
 
         return null;
@@ -85,31 +86,23 @@ class World
 
     public function getChunkAsync(int $x, int $z): ?Future
     {
-        $regX = $x >> 5;
-        $regZ = $z >> 5;
-        $key = 'r.' . $regX . '.' . $regZ;
-
-        if (isset($this->regions[$key])) {
-            $region = $this->regions[$key];
-
-            return $region->getChunkAsync($x & 0x1F, $z & 0x1F);
+        if ($this->hasChunk($x, $z)) {
+            return $this->getRegion($x, $z)->getChunkAsync($x & 0x1F, $z & 0x1F);
         }
 
         return null;
     }
 
-    public function getBlock(Position $position): Block
+    public function getBlock(Position $position): ?Block
     {
-        return $this
-            ->getChunk((int)$position->getX() >> 4, (int)$position->getZ() >> 4)
-            ->getBlock($position);
+        $chunk = $this->getChunk((int)$position->getX() >> 4, (int)$position->getZ() >> 4);
+        return $chunk?->getBlock($position);
     }
 
     public function setBlock(Position $position, Block $newBlock): void
     {
-        $this
-            ->getChunk((int)$position->getX() >> 4, (int)$position->getZ() >> 4)
-            ->setBlock($position, $newBlock);
+        $chunk = $this->getChunk((int)$position->getX() >> 4, (int)$position->getZ() >> 4);
+        $chunk?->setBlock($position, $newBlock);
     }
 
     public function spawnEntity(EntityType $entityType, Location $location): Entity
@@ -132,6 +125,17 @@ class World
     public function getEntities(): array
     {
         return $this->entities;
+    }
+
+    /**
+     * @return Player[]
+     */
+    public function getPlayers(): array
+    {
+        return array_values(array_filter(
+            $this->entities,
+            fn (Entity $entity) => $entity instanceof Player,
+        ));
     }
 
     public function getEntitiesByType(EntityType $entityType): array

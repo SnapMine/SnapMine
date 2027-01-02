@@ -152,3 +152,30 @@ if (!function_exists('packetState')) {
         return $reflection->getValue($packet);
     }
 }
+
+if (!function_exists('makeTickableEntity')) {
+    /**
+     * Anonymous entity exposing a hook on onTick() for testing Entity::tick().
+     */
+    function makeTickableEntity(Server $server, Location $location): Entity
+    {
+        return new class($server, $location) extends Entity {
+            public ?Closure $onTickHook = null;
+            public int $lastOnTickTick = -1;
+
+            public function getType(): \SnapMine\Entity\EntityType
+            {
+                return \SnapMine\Entity\EntityType::ALLAY;
+            }
+
+            protected function onTick(int $tick): void
+            {
+                $this->lastOnTickTick = $tick;
+
+                if ($this->onTickHook !== null) {
+                    ($this->onTickHook)($this);
+                }
+            }
+        };
+    }
+}
