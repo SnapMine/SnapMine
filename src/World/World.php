@@ -185,4 +185,42 @@ class World
         }
     }
 
+    /**
+     * @return Chunk[]
+     */
+    public function getNearbyChunks(Player $player, int $radius = 8): array
+    {
+        $location = $player->getLocation();
+
+        $centerX = ((int) floor($location->getX())) >> 4;
+        $centerZ = ((int) floor($location->getZ())) >> 4;
+
+        $offsets = [];
+
+        for ($dx = -$radius; $dx <= $radius; $dx++) {
+            for ($dz = -$radius; $dz <= $radius; $dz++) {
+                $offsets[] = [$dx, $dz];
+            }
+        }
+
+        // sort by player distance
+        usort(
+            $offsets,
+            static fn (array $a, array $b): int =>
+                ($a[0] ** 2 + $a[1] ** 2) <=> ($b[0] ** 2 + $b[1] ** 2)
+        );
+
+        $chunks = [];
+
+        foreach ($offsets as [$dx, $dz]) {
+            $chunk = $this->getChunk($centerX + $dx, $centerZ + $dz);
+
+            if ($chunk !== null) {
+                $chunks[] = $chunk;
+            }
+        }
+
+        return $chunks;
+    }
+
 }

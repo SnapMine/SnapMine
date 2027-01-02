@@ -9,6 +9,7 @@ use SnapMine\Network\Packet\Clientbound\ClientboundPacket;
 use SnapMine\Network\Packet\Clientbound\Configuration\TransferPacket;
 use SnapMine\Network\Packet\Clientbound\Play\TransferPacket as PlayTransferPacket;
 use SnapMine\Network\Packet\Serverbound\ServerboundPacket;
+use SnapMine\Network\PacketHandler\PacketHandler;
 use SnapMine\Network\Protocol;
 use SnapMine\Network\Serializer\PacketSerializer;
 use SnapMine\Network\ServerState;
@@ -16,6 +17,7 @@ use SnapMine\Server;
 use SnapMine\Utils\UUID;
 use SnapMine\World\Location;
 use React\Socket\ConnectionInterface;
+use SnapMine\Event\Network\PacketReceiveEvent;
 
 class Session
 {
@@ -57,7 +59,7 @@ class Session
         $this->server->closeSession($this, $this->socket);
     }
 
-    public function handle(): void
+    public function handle(Server $server): void
     {
         try {
             while (strlen($this->serializer->get()) > $this->serializer->getOffset()) {
@@ -96,7 +98,17 @@ class Session
                  */
                 $packet = new $packetClass();
                 $packet->read($packetSerializer);
-                $packet->handle($this);
+
+                $server->dispatch(new PacketReceiveEvent($packet));
+
+                $handler = $packet->getHandler();
+                if (! is_null($handler)) {
+                    /** @var PacketHandler $class */
+                    $class = new $handler($server);
+
+                    $class->handle($this, $packet);
+                }
+                
                 $this->serializer->clear();
             }
 

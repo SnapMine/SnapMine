@@ -2,17 +2,6 @@
 
 namespace SnapMine\Event;
 
-class Event implements Cancellable
+abstract class Event
 {
-    private bool $cancelled = false;
-
-    public function isCancelled(): bool
-    {
-        return $this->cancelled;
-    }
-
-    public function setCancelled(bool $cancel): void
-    {
-        $this->cancelled = $cancel;
-    }
 }

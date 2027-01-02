@@ -15,10 +15,8 @@ use SnapMine\Entity\EntityIdAllocator;
 use SnapMine\Entity\EntityType;
 use SnapMine\Entity\Player;
 use SnapMine\Event\Event;
-use SnapMine\Event\EventBinding;
-use SnapMine\Event\EventManager;
+use SnapMine\Event\EventBus;
 use SnapMine\Event\Listener;
-use SnapMine\Listener\PlayerJoinListener;
 use SnapMine\Manager\ChunkManager\ChunkManager;
 use SnapMine\Manager\KeepAliveManager;
 use SnapMine\Manager\TickManager;
@@ -38,9 +36,6 @@ use SnapMine\World\Location;
 use SnapMine\World\World;
 use React\Socket\ConnectionInterface;
 use React\Socket\SocketServer;
-use ReflectionClass;
-use ReflectionMethod;
-use ReflectionNamedType;
 use Throwable;
 
 /**
@@ -103,9 +98,9 @@ class Server
     /**
      * Event manager for handling custom events and listeners.
      *
-     * @var EventManager
+     * @var EventBus
      */
-    private EventManager $eventManager;
+    private EventBus $eventBus;
 
     /**
      * Counter for generating unique entity IDs.
@@ -189,7 +184,9 @@ class Server
     )
     {
         $this->entityIds = new EntityIdAllocator();
-        $this->eventManager = new EventManager();
+        $this->eventBus = new EventBus(function (Throwable $exception, Event $event) {
+            // TODO: implements
+        });
         $this->blockStateLoader = new BlockStateLoader(__DIR__ . '/../resources/blocks.json');
         $this->config = new ServerConfig(dirname(__DIR__) . "/config.yml");
 
@@ -264,8 +261,6 @@ class Server
         $this->socket = new SocketServer("{$this->host}:{$this->port}", [], Loop::get());
         self::getLogger()->info("Serveur démarré sur {$this->host}:{$this->port}");
 
-        $this->registerListener(new PlayerJoinListener());
-
         $this->tickManager->start();
 
         // Handle new connections
@@ -283,7 +278,7 @@ class Server
                 /** @var Session $session */
                 $session = $this->sessions[$id];
                 $session->serializer->put($data);
-                $session->handle();
+                $session->handle($this);
             });
 
             $connection->on('close', function () use ($id, $connection) {
@@ -443,46 +438,9 @@ class Server
         return $this->players[$uuid] ?? null;
     }
 
-    /**
-     * Register an event listener with the server.
-     *
-     * Uses reflection to automatically discover and register event handler methods
-     * based on the EventBinding attribute and method parameters.
-     *
-     * @param Listener $listener The listener instance to register
-     * @return void
-     *
-     * @throws Exception If listener registration fails
-     */
     public function registerListener(Listener $listener): void
     {
-        $reflexionClass = new ReflectionClass($listener);
-
-        foreach ($reflexionClass->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-            $attributes = $method->getAttributes(EventBinding::class);
-
-            if (empty($attributes)) {
-                continue;
-            }
-
-            $parameters = $method->getParameters();
-
-            if (count($parameters) > 1) {
-                throw new Exception("Require one parameter"); // TODO: Change exception
-            }
-
-            $type = $parameters[0]->getType();
-
-            if ($type instanceof ReflectionNamedType) {
-                $isEventChild = get_parent_class($type->getName()) === Event::class;
-
-                if (!$isEventChild) {
-                    throw new Exception("Parameter is not instance of Event"); // TODO: Change exception
-                }
-
-                $this->eventManager->register($type->getName(), $method->getClosure($listener));
-            }
-        }
+        $this->eventBus->register($listener);
     }
 
     /**
@@ -643,5 +601,21 @@ class Server
         foreach ($this->players as $player) {
             $player->tick($tick);
         }
+    }
+
+    /**
+     * @template T of Event
+     * @param T $event
+     * @return T
+     */
+    public function dispatch(Event $event): Event
+    {
+        $eventClass = get_class($event);
+
+        if ($this->eventBus->hasListeners($eventClass)) {
+            return $this->eventBus->dispatch($event);
+        }
+
+        return $event;
     }
 }
